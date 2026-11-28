@@ -1,0 +1,12 @@
+{
+  "entrance": [{ "title": "Entrance recording", "src": "../media/audio/Concat of 0120am Dec-Jan.wav", "loop": true }],
+  "funnel": [{ "title": "Solstice Coyotes", "src": "../media/audio/Solstice Coyotes 44.wav", "loop": true }],
+  "heart": [
+    { "title": "AMT Red Maple 3-lobe", "src": "https://vps-052e8c13.vps.ovh.ca/mono1.ogg", "azimuth": 0, "live": true, "volume": 0.25 },
+    { "title": "AMT Balsam Poplar", "src": "https://vps-052e8c13.vps.ovh.ca/mono2.ogg", "azimuth": 90, "live": true, "volume": 0.25 },
+    { "title": "AMT Red Maple 5-lobe", "src": "https://vps-052e8c13.vps.ovh.ca/mono3.ogg", "azimuth": 180, "live": true, "volume": 0.25 },
+    { "title": "AMT Sugar Maple 5-lobe", "src": "https://vps-052e8c13.vps.ovh.ca/mono4.ogg", "azimuth": 270, "live": true, "volume": 0.25 }
+  ],
+  "lookout": [{ "title": "Intersections of Now", "src": "https://vps-052e8c13.vps.ovh.ca/stereo2.ogg", "live": true }],
+  "bottoms": [{ "title": "On today's date", "src": "https://vps-052e8c13.vps.ovh.ca/stereo.ogg", "live": true, "enabled": false }]
+}
