@@ -10,15 +10,6 @@
  * - elevation: vertical rotation in degrees (-90 = bottom, 0 = center, 90 = top)
  */
 
-/** Audio track per space (concat, solstice, or duet). Played when entering that space. */
-const SPACE_AUDIO = {
-  entrance: "#concat",
-  funnel: "#solstice",
-  heart: "#duet",
-  lookout: "#concat",
-  bottoms: "#solstice",
-};
-
 const SPACE_TITLES = {
   entrance: "Entrance",
   funnel: "Funnel",
@@ -445,7 +436,7 @@ class HotspotManager {
     this.isTransitioning = false;
     // Remember the last leg so an immediate return can face back along it.
     this.lastJourney = null;
-    /** @type {HTMLAudioElement | null} currently playing hotspot track (concat/solstice/duet) */
+    /** Active A-Frame streaming audio controller. */
     this.currentHotspotAudio = null;
     this.isAudioMuted = false;
     this.muteButton = document.querySelector("#mute-button");
@@ -499,6 +490,7 @@ class HotspotManager {
       document.querySelectorAll("audio").forEach((audio) => {
         audio.muted = this.isAudioMuted;
       });
+      if (this.currentHotspotAudio) this.currentHotspotAudio.setMuted(this.isAudioMuted);
       // A-Frame sound components use Web Audio rather than the asset's mute flag.
       const listener = this.scene.audioListener;
       if (listener) {
@@ -512,7 +504,7 @@ class HotspotManager {
       this.muteButton.setAttribute("aria-label", label);
       this.muteButton.title = label;
       if (!this.isAudioMuted && this.currentHotspotAudio) {
-        this.currentHotspotAudio.play().catch((error) => {
+        this.currentHotspotAudio.resumeTracks().catch((error) => {
           console.warn("Space audio play failed:", error);
         });
       }
@@ -648,7 +640,7 @@ class HotspotManager {
     this.environmentTitle?.setAttribute("visible", false);
     this.overlayPausedAudio = this.currentHotspotAudio && !this.currentHotspotAudio.paused
       ? this.currentHotspotAudio : null;
-    this.overlayPausedAudio?.pause();
+    this.overlayPausedAudio?.pauseTracks();
     this.overlayVideo.play().catch(() => {
       this.overlayStatus.hidden = false;
       this.overlayStatus.textContent = "Video playback is unavailable. Close to return to the landscape.";
@@ -673,7 +665,7 @@ class HotspotManager {
       el.classList.add("clickable");
     });
     this.environmentTitle?.setAttribute("visible", true);
-    this.overlayPausedAudio?.play().catch(() => {});
+    this.overlayPausedAudio?.resumeTracks().catch(() => {});
     this.overlayPausedAudio = null;
   }
 
@@ -1147,29 +1139,16 @@ class HotspotManager {
     this.infoButton?.setAttribute("aria-label", `About ${spaceTitle}`);
   }
 
-  /**
-   * Play the audio track for a space (entrance, funnel, heart, lookout, bottoms).
-   * Stops any currently playing space track first.
-   */
+  /** Select the configured streams for the active space. */
   playSpaceAudio(spaceId) {
-    if (this.currentHotspotAudio) {
-      this.currentHotspotAudio.pause();
-      this.currentHotspotAudio.currentTime = 0;
-      this.currentHotspotAudio = null;
+    const controller = this.scene.components["space-audio"];
+    if (!controller) {
+      this.scene.addEventListener("loaded", () => this.playSpaceAudio(this.currentVideoId), { once: true });
+      return;
     }
-    const audioSelector = SPACE_AUDIO[spaceId];
-    if (!audioSelector) return;
-    const audioEl = document.querySelector(audioSelector);
-    if (audioEl && typeof audioEl.play === "function") {
-      try {
-        audioEl.muted = this.isAudioMuted;
-        audioEl.currentTime = 0;
-        audioEl.play();
-        this.currentHotspotAudio = audioEl;
-      } catch (err) {
-        console.warn("Space audio play failed:", err);
-      }
-    }
+    controller.setMuted(this.isAudioMuted);
+    controller.select(spaceId);
+    this.currentHotspotAudio = controller;
   }
 
   // Method to change video

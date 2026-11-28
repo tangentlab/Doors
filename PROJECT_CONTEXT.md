@@ -272,3 +272,20 @@ visible; Escape also closes it. Landscape hotspots and titles are hidden during
 playback, ambient audio pauses, and closing restores them. Loading/playback errors
 are shown in the caption. This HTML control pattern targets desktop and mobile;
 immersive headset controls have not been validated.
+
+## Space audio configuration (November 22, 2026)
+
+`config/space-audio.json` maps space IDs to arrays of audio sources across all
+seasons. Heart mixes the four AMT tree streams at 0.25 volume each; Lookout plays
+Intersections of Now. Bottoms' On today's date stream is retained with
+`enabled: false` because it was supplied as non-operational; set it to true when
+available. Entrance and Funnel retain their existing recordings.
+
+The `space-audio` A-Frame component uses HTML media elements for indefinite live
+Ogg playback rather than a buffered sound asset. It starts after a click or key
+interaction, respects mute and video-overlay pause/resume, and releases sources
+on space changes. Live feeds are neither looped nor seeked. Serve the project
+over HTTP(S) so JSON can load. A source accepts `title`, `src`, `live`, `volume`,
+`loop` (recordings only), and `enabled`. Azimuth and elevation place sources relative to the panorama in degrees.
+Headphone panning and focus gain follow camera orientation. Heart uses four provisional compass points. Live server
+availability and browser codec playback require verification in a real browser.
