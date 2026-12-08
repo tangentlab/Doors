@@ -70,7 +70,7 @@ body.sphere-zoom-active a-scene canvas {
   initial-value: 14vmax;
 }
 
-#sphere-transition[data-style="fade"]::before {
+#sphere-transition[data-style="normal"]::before {
   -webkit-mask-image: radial-gradient(
     circle at center,
     transparent 0,
@@ -85,7 +85,7 @@ body.sphere-zoom-active a-scene canvas {
   );
 }
 
-#sphere-transition[data-style="fade"].is-active::before {
+#sphere-transition[data-style="normal"].is-active::before {
   animation-name: sphere-fade;
 }
 
