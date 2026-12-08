@@ -115,6 +115,8 @@ const SPACE_INFO = {
 };
 
 // Adjust this value to make the sphere-to-sphere blink faster or slower.
+// Use "normal" for the soft iris fade or "leaf" for the cutout.
+const SPHERE_TRANSITION_STYLE = "leaf";
 const SPHERE_TRANSITION_DURATION_MS = 3500;
 const OVERLAY_FADE_DURATION_MS = 1500;
 // Change to false to disable the zoom while keeping the iris transition.
@@ -493,7 +495,9 @@ class HotspotManager {
     // Setup event listener for video changes
     this.setupVideoChangeListener();
     this.setupSeasonSelector();
-    this.setupTransitionSelector();
+    document
+      .querySelector("#sphere-transition")
+      ?.setAttribute("data-style", SPHERE_TRANSITION_STYLE);
     this.setupInfoPanel();
     this.setupMuteButton();
     if (DIRECTION_DEBUG_ENABLED && this.directionDebug) {
@@ -529,28 +533,6 @@ class HotspotManager {
         this.currentHotspotAudio.resumeTracks().catch((error) => {
           console.warn("Space audio play failed:", error);
         });
-      }
-    });
-  }
-
-  setupTransitionSelector() {
-    const select = document.querySelector("#transition-select");
-    const transition = document.querySelector("#sphere-transition");
-    if (!select || !transition) return;
-
-    const key = "doors.transitionStyle";
-    try {
-      select.value = localStorage.getItem(key) === "fade" ? "fade" : "leaf";
-    } catch {
-      select.value = "leaf";
-    }
-    transition.dataset.style = select.value;
-    select.addEventListener("change", () => {
-      transition.dataset.style = select.value;
-      try {
-        localStorage.setItem(key, select.value);
-      } catch {
-        // The choice still applies for this visit when storage is unavailable.
       }
     });
   }
