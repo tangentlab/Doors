@@ -120,7 +120,7 @@ const OVERLAY_FADE_DURATION_MS = 1500;
 // Change to false to disable the zoom while keeping the iris transition.
 const SPHERE_TRANSITION_ZOOM_ENABLED = true;
 // Change to false to remove the compass debugging label.
-const DIRECTION_DEBUG_ENABLED = true;
+const DIRECTION_DEBUG_ENABLED = false;
 // Hotspot text outline thickness.
 const HOTSPOT_TEXT_OUTLINE_THICKNESS = 1;
 
@@ -828,7 +828,10 @@ class HotspotManager {
       return;
     }
     this.hotspotsContainer.setAttribute("visible", false);
-    transition?.style.setProperty("--sphere-transition-duration", `${SPHERE_TRANSITION_DURATION_MS}ms`);
+    transition?.style.setProperty(
+      "--sphere-transition-duration",
+      `${SPHERE_TRANSITION_DURATION_MS}ms`,
+    );
     transition?.classList.add("is-active");
     const reducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
