@@ -13,13 +13,16 @@
     <!-- <script src="https://unpkg.com/aframe-animation-component@5.x.x/dist/aframe-animation-component.min.js"></script> -->
     <!-- <script src="https://unpkg.com/aframe-look-at-component@0.8.0/dist/aframe-look-at-component.min.js"></script> -->
 
-    <link rel="stylesheet" href="../css/doors.css?v=20261101-loading" />
+    <link
+      rel="stylesheet"
+      href="../css/doors.css?v=20261207-transition-choice"
+    />
 
     <script src="../js/play-on-click.js?v=20261101-playback"></script>
     <script src="../js/hide-on-play.js"></script>
-    <script src="../js/video-loading.js?v=20261101-loading"></script>
+    <script src="../js/video-loading.js?v=20261207-transition-choice"></script>
     <script src="../js/space-audio.js?v=20261123-spatial"></script>
-    <script src="../js/hotspots.js?v=20261123-entities"></script>
+    <script src="../js/hotspots.js?v=20261207-transition-choice"></script>
 
     <script id="link" type="text/html">
       <a-entity
@@ -45,12 +48,38 @@
           <option value="spring">Spring</option>
           <option value="summer">Summer</option>
         </select>
+        <label for="transition-select">Transition</label>
+        <select id="transition-select">
+          <option value="leaf">Leaf cutout</option>
+          <option value="fade">Normal fade</option>
+        </select>
       </div>
-      <output id="direction-debug" aria-label="Viewing direction" hidden></output>
-      <button id="mute-button" type="button" aria-label="Mute audio" aria-pressed="false" title="Mute audio">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <output
+        id="direction-debug"
+        aria-label="Viewing direction"
+        hidden
+      ></output>
+      <button
+        id="mute-button"
+        type="button"
+        aria-label="Mute audio"
+        aria-pressed="false"
+        title="Mute audio"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
           <path d="M11 5 6 9H3v6h3l5 4Z" />
-          <path class="sound-waves" d="M15 8a6 6 0 0 1 0 8M18 5a10 10 0 0 1 0 14" />
+          <path
+            class="sound-waves"
+            d="M15 8a6 6 0 0 1 0 8M18 5a10 10 0 0 1 0 14"
+          />
           <path class="sound-off" d="m16 9 6 6m0-6-6 6" />
         </svg>
       </button>
@@ -89,7 +118,14 @@
     <div id="sphere-transition" aria-hidden="true"></div>
     <a-scene space-audio>
       <a-assets>
-        <video id="overlay-video" preload="none" muted loop playsinline crossorigin="anonymous"></video>
+        <video
+          id="overlay-video"
+          preload="none"
+          muted
+          loop
+          playsinline
+          crossorigin="anonymous"
+        ></video>
         <audio
           id="click-sound"
           src="https://cdn.aframe.io/360-image-gallery-boilerplate/audio/click.ogg"
@@ -253,8 +289,13 @@
       </a-videosphere>
 
       <!-- Smaller than the landscape sphere, so it covers it only when revealed. -->
-      <a-videosphere id="overlay-video-sphere" src="#overlay-video"
-        radius="450" position="0 0 0" visible="false"></a-videosphere>
+      <a-videosphere
+        id="overlay-video-sphere"
+        src="#overlay-video"
+        radius="450"
+        position="0 0 0"
+        visible="false"
+      ></a-videosphere>
 
       <!-- Camera + Cursor. -->
       <a-camera wasd-controls-enabled="false" look-controls>
@@ -265,19 +306,5 @@
         ></a-entity>
       </a-camera>
     </a-scene>
-
-    <script>
-      // Auto-play entrance video when scene loads
-      document.addEventListener("DOMContentLoaded", function () {
-        // setTimeout(function () {
-        //   var entranceVideo = document.getElementById("entrance");
-        //   if (entranceVideo) {
-        //     entranceVideo.play().catch(function (error) {
-        //       console.log("Autoplay prevented:", error);
-        //     });
-        //   }
-        // }, 500);
-      });
-    </script>
   </body>
 </html>
