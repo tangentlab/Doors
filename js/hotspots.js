@@ -117,10 +117,19 @@ const SPACE_INFO = {
 // Adjust this value to make the sphere-to-sphere blink faster or slower.
 // Use "normal" for the soft iris fade or "leaf" for the cutout.
 const SPHERE_TRANSITION_STYLE = "leaf";
-const SPHERE_TRANSITION_DURATION_MS = 3500;
+const SPHERE_TRANSITION_DURATION_MS = 4500;
 const OVERLAY_FADE_DURATION_MS = 1500;
 // Change to false to disable the zoom while keeping the iris transition.
 const SPHERE_TRANSITION_ZOOM_ENABLED = true;
+
+function startSphereTransition(transition) {
+  if (!transition) return;
+  if (SPHERE_TRANSITION_STYLE === "leaf") {
+    transition.style.setProperty("--leaf-angle", `${Math.random() * 360}deg`);
+  }
+  transition.classList.add("is-active");
+}
+
 // Change to false to remove the compass debugging label.
 const DIRECTION_DEBUG_ENABLED = false;
 // Hotspot text outline thickness.
@@ -814,7 +823,7 @@ class HotspotManager {
       "--sphere-transition-duration",
       `${SPHERE_TRANSITION_DURATION_MS}ms`,
     );
-    transition?.classList.add("is-active");
+    startSphereTransition(transition);
     const reducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
@@ -1254,7 +1263,7 @@ class HotspotManager {
     if (SPHERE_TRANSITION_ZOOM_ENABLED && !reducedMotion) {
       document.body.classList.add("sphere-zoom-active");
     }
-    transition?.classList.add("is-active");
+    startSphereTransition(transition);
 
     const transitionDuration = reducedMotion
       ? 160
