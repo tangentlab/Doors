@@ -1,3 +1,5 @@
+// AFRAME Components for Doors Experience
+
 AFRAME.registerComponent("infoicon", {
   schema: {
     linkto: { type: "string", default: "" },

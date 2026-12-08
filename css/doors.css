@@ -1,10 +1,6 @@
-/*
- * A soft, inward-closing iris used while changing 360 spaces. Keeping this
- * outside the WebGL canvas makes it stable while the camera is moving.
- */
 #sphere-transition {
-  /* Increase this for a softer, wider fade edge. */
-  --sphere-transition-feather: 100vmax;
+  /* Use a centered, opaque silhouette on a transparent square canvas. */
+  --sphere-transition-mask: url("../media/masks/leaf.svg");
   position: fixed;
   inset: 0;
   z-index: 1000;
@@ -18,19 +14,18 @@
   position: absolute;
   inset: 0;
   background: #050607;
-  -webkit-mask-image: radial-gradient(
-    circle at center,
-    transparent 0,
-    transparent var(--iris-inner, 73vmax),
-    #000 calc(var(--iris-inner, 73vmax) + var(--iris-feather, 14vmax))
-  );
-  mask-image: radial-gradient(
-    circle at center,
-    transparent 0,
-    transparent var(--iris-inner, 73vmax),
-    #000 calc(var(--iris-inner, 73vmax) + var(--iris-feather, 14vmax))
-  );
-  will-change: --iris-inner, --iris-feather;
+  -webkit-mask: linear-gradient(#000, #000), var(--sphere-transition-mask) center / 400vmax 400vmax no-repeat;
+  mask: linear-gradient(#000, #000), var(--sphere-transition-mask) center / 400vmax 400vmax no-repeat;
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+/* The rotated layer must cover the viewport diagonal at every angle. */
+#sphere-transition[data-style="leaf"]::before {
+  inset: 50% auto auto 50%;
+  width: 142vmax;
+  height: 142vmax;
+  translate: -50% -50%;
 }
 
 #sphere-transition.is-active {
@@ -54,6 +49,25 @@ body.sphere-zoom-active a-scene canvas {
   }
 }
 
+#sphere-transition.is-active::before {
+  animation: sphere-iris var(--sphere-transition-duration, 1200ms)
+    cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+
+/* The short hold at full coverage gives the transition its blink. */
+@keyframes sphere-iris {
+  0%, 100% {
+    transform: rotate(var(--leaf-angle, 0deg));
+    -webkit-mask-size: auto, 400vmax 400vmax;
+    mask-size: auto, 400vmax 400vmax;
+  }
+  46%, 56% {
+    transform: rotate(calc(var(--leaf-angle, 0deg) + var(--leaf-turn, 8deg)));
+    -webkit-mask-size: auto, 0px 0px;
+    mask-size: auto, 0px 0px;
+  }
+}
+
 @property --iris-inner {
   syntax: "<length>";
   inherits: false;
@@ -66,16 +80,29 @@ body.sphere-zoom-active a-scene canvas {
   initial-value: 14vmax;
 }
 
-#sphere-transition.is-active::before {
-  animation: sphere-iris var(--sphere-transition-duration, 1200ms)
-    cubic-bezier(0.65, 0, 0.35, 1) both;
+#sphere-transition[data-style="normal"]::before {
+  -webkit-mask-image: radial-gradient(
+    circle at center,
+    transparent 0,
+    transparent var(--iris-inner, 73vmax),
+    #000 calc(var(--iris-inner, 73vmax) + var(--iris-feather, 14vmax))
+  );
+  mask-image: radial-gradient(
+    circle at center,
+    transparent 0,
+    transparent var(--iris-inner, 73vmax),
+    #000 calc(var(--iris-inner, 73vmax) + var(--iris-feather, 14vmax))
+  );
 }
 
-/* The short hold at full coverage gives the transition its blink. */
-@keyframes sphere-iris {
+#sphere-transition[data-style="normal"].is-active::before {
+  animation-name: sphere-fade;
+}
+
+@keyframes sphere-fade {
   0% {
     --iris-inner: 73vmax;
-    --iris-feather: var(--sphere-transition-feather);
+    --iris-feather: 100vmax;
   }
   46%,
   56% {
@@ -84,11 +111,15 @@ body.sphere-zoom-active a-scene canvas {
   }
   100% {
     --iris-inner: 73vmax;
-    --iris-feather: var(--sphere-transition-feather);
+    --iris-feather: 100vmax;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  #sphere-transition {
+    --leaf-turn: 0deg;
+  }
+
   #sphere-transition.is-active::before {
     animation-duration: 160ms;
   }
@@ -142,7 +173,7 @@ body.sphere-zoom-active a-scene canvas {
   text-transform: uppercase;
 }
 
-#season-select {
+#season-control select {
   min-width: 8rem;
   border: 0;
   background: transparent;
@@ -151,7 +182,7 @@ body.sphere-zoom-active a-scene canvas {
   font: 600 0.82rem/1.2 system-ui, sans-serif;
 }
 
-#season-select:focus-visible {
+#season-control select:focus-visible {
   outline: 3px solid #d6deae;
   outline-offset: 4px;
 }

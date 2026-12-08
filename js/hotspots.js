@@ -51,8 +51,13 @@ AFRAME.registerComponent("environment-model", {
         if (!object.isMesh) return;
         object.material = this.textMaterial;
         object.geometry.computeBoundingBox();
-        const transform = new THREE.Matrix4().multiplyMatrices(inverse, object.matrixWorld);
-        bounds.union(object.geometry.boundingBox.clone().applyMatrix4(transform));
+        const transform = new THREE.Matrix4().multiplyMatrices(
+          inverse,
+          object.matrixWorld,
+        );
+        bounds.union(
+          object.geometry.boundingBox.clone().applyMatrix4(transform),
+        );
       });
       const size = bounds.getSize(new THREE.Vector3());
       if (!Number.isFinite(size.y) || size.y <= 0) return;
@@ -60,7 +65,9 @@ AFRAME.registerComponent("environment-model", {
       const scale = SPACE_TEXT_HEIGHT / size.y;
       model.scale.setScalar(scale);
       model.position.copy(center).multiplyScalar(-scale);
-      this.el.parentElement.querySelector("a-text")?.setAttribute("visible", false);
+      this.el.parentElement
+        .querySelector("a-text")
+        ?.setAttribute("visible", false);
     };
     this.el.addEventListener("model-loaded", this.onLoaded);
   },
@@ -108,12 +115,23 @@ const SPACE_INFO = {
 };
 
 // Adjust this value to make the sphere-to-sphere blink faster or slower.
-const SPHERE_TRANSITION_DURATION_MS = 1700;
-const OVERLAY_FADE_DURATION_MS = 900;
+// Use "normal" for the soft iris fade or "leaf" for the cutout.
+const SPHERE_TRANSITION_STYLE = "leaf";
+const SPHERE_TRANSITION_DURATION_MS = 4500;
+const OVERLAY_FADE_DURATION_MS = 1500;
 // Change to false to disable the zoom while keeping the iris transition.
 const SPHERE_TRANSITION_ZOOM_ENABLED = true;
+
+function startSphereTransition(transition) {
+  if (!transition) return;
+  if (SPHERE_TRANSITION_STYLE === "leaf") {
+    transition.style.setProperty("--leaf-angle", `${Math.random() * 360}deg`);
+  }
+  transition.classList.add("is-active");
+}
+
 // Change to false to remove the compass debugging label.
-const DIRECTION_DEBUG_ENABLED = true;
+const DIRECTION_DEBUG_ENABLED = false;
 // Hotspot text outline thickness.
 const HOTSPOT_TEXT_OUTLINE_THICKNESS = 1;
 
@@ -153,8 +171,12 @@ AFRAME.registerComponent("face-camera", {
     // Build the facing rotation entirely in the hotspot parent's coordinate
     // space. This avoids Object3D.lookAt's limitations with rotated parents.
     this.lookAtMatrix.lookAt(
-      this.data.positiveZ ? this.cameraParentPosition : this.el.object3D.position,
-      this.data.positiveZ ? this.el.object3D.position : this.cameraParentPosition,
+      this.data.positiveZ
+        ? this.cameraParentPosition
+        : this.el.object3D.position,
+      this.data.positiveZ
+        ? this.el.object3D.position
+        : this.cameraParentPosition,
       this.el.object3D.up,
     );
     this.el.object3D.quaternion.setFromRotationMatrix(this.lookAtMatrix);
@@ -172,9 +194,12 @@ AFRAME.registerComponent("face-camera", {
       );
       const limit = THREE.MathUtils.degToRad(this.data.maxYaw);
       const target = THREE.MathUtils.clamp(
-        difference * this.data.yawFollow, -limit, limit,
+        difference * this.data.yawFollow,
+        -limit,
+        limit,
       );
-      this.followYaw += (target - this.followYaw) *
+      this.followYaw +=
+        (target - this.followYaw) *
         (1 - Math.exp(-Math.max(delta || 0, 0) / 150));
       this.yawQuaternion.setFromAxisAngle(this.yawAxis, this.followYaw);
       this.el.object3D.quaternion.multiply(this.yawQuaternion);
@@ -288,9 +313,13 @@ const HOTSPOT_LAYOUTS = {
         azimuth: 135,
         elevation: 5,
         title: "Spring in Funnel",
-        description: "Look around to explore this video overlay. Close it to return to your current season.",
+        description:
+          "Look around to explore this video overlay. Close it to return to your current season.",
         // Replace with the dedicated 360° overlay footage when available.
-        video: { src: "../media/spring/Beltane Stitches/2_Funnel Beltane.mp4", orientation: 0 },
+        video: {
+          src: "../media/spring/Beltane Stitches/2_Funnel Beltane.mp4",
+          orientation: 0,
+        },
       },
       {
         id: "funnel-info-sound-field",
@@ -475,6 +504,9 @@ class HotspotManager {
     // Setup event listener for video changes
     this.setupVideoChangeListener();
     this.setupSeasonSelector();
+    document
+      .querySelector("#sphere-transition")
+      ?.setAttribute("data-style", SPHERE_TRANSITION_STYLE);
     this.setupInfoPanel();
     this.setupMuteButton();
     if (DIRECTION_DEBUG_ENABLED && this.directionDebug) {
@@ -490,14 +522,17 @@ class HotspotManager {
       document.querySelectorAll("audio").forEach((audio) => {
         audio.muted = this.isAudioMuted;
       });
-      if (this.currentHotspotAudio) this.currentHotspotAudio.setMuted(this.isAudioMuted);
+      if (this.currentHotspotAudio)
+        this.currentHotspotAudio.setMuted(this.isAudioMuted);
       // A-Frame sound components use Web Audio rather than the asset's mute flag.
       const listener = this.scene.audioListener;
       if (listener) {
         if (this.isAudioMuted) {
           this.unmutedMasterVolume = listener.getMasterVolume();
         }
-        listener.setMasterVolume(this.isAudioMuted ? 0 : (this.unmutedMasterVolume ?? 1));
+        listener.setMasterVolume(
+          this.isAudioMuted ? 0 : (this.unmutedMasterVolume ?? 1),
+        );
       }
       const label = this.isAudioMuted ? "Unmute audio" : "Mute audio";
       this.muteButton.setAttribute("aria-pressed", String(this.isAudioMuted));
@@ -612,7 +647,9 @@ class HotspotManager {
       if (revealed) return;
       revealed = true;
       // Wait for playback before revealing the texture, avoiding a black flash.
-      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const reducedMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
       this.overlaySphere.setAttribute("visible", true);
       this.overlaySphere.setAttribute("animation__overlayfade", {
         property: "material.opacity",
@@ -624,10 +661,14 @@ class HotspotManager {
     };
     this.overlayVideo.onerror = () => {
       this.overlayStatus.hidden = false;
-      this.overlayStatus.textContent = "This video could not be loaded. Close to return to the landscape.";
+      this.overlayStatus.textContent =
+        "This video could not be loaded. Close to return to the landscape.";
     };
     this.overlayVideo.src = video.src;
-    this.overlaySphere.setAttribute("rotation", `0 ${video.orientation ?? 0} 0`);
+    this.overlaySphere.setAttribute(
+      "rotation",
+      `0 ${video.orientation ?? 0} 0`,
+    );
     this.overlaySphere.removeAttribute("animation__overlayfade");
     this.overlaySphere.setAttribute("material", "transparent", true);
     this.overlaySphere.setAttribute("material", "opacity", 0);
@@ -638,12 +679,15 @@ class HotspotManager {
       el.classList.add("overlay-disabled");
     });
     this.environmentTitle?.setAttribute("visible", false);
-    this.overlayPausedAudio = this.currentHotspotAudio && !this.currentHotspotAudio.paused
-      ? this.currentHotspotAudio : null;
+    this.overlayPausedAudio =
+      this.currentHotspotAudio && !this.currentHotspotAudio.paused
+        ? this.currentHotspotAudio
+        : null;
     this.overlayPausedAudio?.pauseTracks();
     this.overlayVideo.play().catch(() => {
       this.overlayStatus.hidden = false;
-      this.overlayStatus.textContent = "Video playback is unavailable. Close to return to the landscape.";
+      this.overlayStatus.textContent =
+        "Video playback is unavailable. Close to return to the landscape.";
     });
   }
 
@@ -660,10 +704,12 @@ class HotspotManager {
     this.overlaySphere.setAttribute("material", "opacity", 0);
     this.overlayStatus.hidden = true;
     this.hotspotsContainer.setAttribute("visible", true);
-    this.hotspotsContainer.querySelectorAll(".overlay-disabled").forEach((el) => {
-      el.classList.remove("overlay-disabled");
-      el.classList.add("clickable");
-    });
+    this.hotspotsContainer
+      .querySelectorAll(".overlay-disabled")
+      .forEach((el) => {
+        el.classList.remove("overlay-disabled");
+        el.classList.add("clickable");
+      });
     this.environmentTitle?.setAttribute("visible", true);
     this.overlayPausedAudio?.resumeTracks().catch(() => {});
     this.overlayPausedAudio = null;
@@ -763,13 +809,21 @@ class HotspotManager {
 
     if (this.isInfoPanelOpen()) this.closeInfoPanel({ restoreFocus: false });
     this.isTransitioning = true;
-    if (!(await window.landscapePlayback.prepare(asset, () => this.changeSeason(season)))) {
+    if (
+      !(await window.landscapePlayback.prepare(asset, () =>
+        this.changeSeason(season),
+      ))
+    ) {
       this.isTransitioning = false;
       if (this.seasonSelect) this.seasonSelect.value = this.currentSeason;
       return;
     }
     this.hotspotsContainer.setAttribute("visible", false);
-    transition?.classList.add("is-active");
+    transition?.style.setProperty(
+      "--sphere-transition-duration",
+      `${SPHERE_TRANSITION_DURATION_MS}ms`,
+    );
+    startSphereTransition(transition);
     const reducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
@@ -1105,7 +1159,10 @@ class HotspotManager {
     title.id = "3dtext";
     const position = sphericalToCartesian(250, 0, 15);
     title.setAttribute("position", position);
-    title.setAttribute("face-camera", "positiveZ: false; yawFollow: 0.25; maxYaw: 12");
+    title.setAttribute(
+      "face-camera",
+      "positiveZ: false; yawFollow: 0.25; maxYaw: 12",
+    );
     const fallback = document.createElement("a-text");
     fallback.setAttribute("value", SPACE_TITLES[spaceId] || spaceId);
     fallback.setAttribute("align", "center");
@@ -1120,7 +1177,10 @@ class HotspotManager {
       const model = document.createElement("a-entity");
       model.setAttribute("environment-model", "");
       model.setAttribute("raycast-pass-through", "");
-      model.setAttribute("gltf-model", `url(../media/models/GLTF_Oct22/${file})`);
+      model.setAttribute(
+        "gltf-model",
+        `url(../media/models/GLTF_Oct22/${file})`,
+      );
       title.appendChild(model);
     }
     // Anchor to the panorama so the title stays in the environment while panning.
@@ -1143,7 +1203,11 @@ class HotspotManager {
   playSpaceAudio(spaceId) {
     const controller = this.scene.components["space-audio"];
     if (!controller) {
-      this.scene.addEventListener("loaded", () => this.playSpaceAudio(this.currentVideoId), { once: true });
+      this.scene.addEventListener(
+        "loaded",
+        () => this.playSpaceAudio(this.currentVideoId),
+        { once: true },
+      );
       return;
     }
     controller.setMuted(this.isAudioMuted);
@@ -1176,7 +1240,11 @@ class HotspotManager {
 
     if (this.isInfoPanelOpen()) this.closeInfoPanel({ restoreFocus: false });
     this.isTransitioning = true;
-    if (!(await window.landscapePlayback.prepare(newVideo, () => this.changeVideo(videoId)))) {
+    if (
+      !(await window.landscapePlayback.prepare(newVideo, () =>
+        this.changeVideo(videoId),
+      ))
+    ) {
       this.isTransitioning = false;
       return;
     }
@@ -1195,7 +1263,7 @@ class HotspotManager {
     if (SPHERE_TRANSITION_ZOOM_ENABLED && !reducedMotion) {
       document.body.classList.add("sphere-zoom-active");
     }
-    transition?.classList.add("is-active");
+    startSphereTransition(transition);
 
     const transitionDuration = reducedMotion
       ? 160
