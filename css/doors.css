@@ -166,6 +166,14 @@ body.sphere-zoom-active a-scene canvas {
   transform: translateX(-50%);
 }
 
+@media (max-width: 38rem) {
+  #season-control {
+    top: calc(max(1rem, env(safe-area-inset-top)) + 3.25rem);
+    left: max(1rem, env(safe-area-inset-left));
+    transform: none;
+  }
+}
+
 #season-control label {
   color: #d6deae;
   font: 600 0.62rem/1 system-ui, sans-serif;

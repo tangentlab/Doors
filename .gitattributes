@@ -9,3 +9,5 @@
 
 media/spring/**/*.png -filter -diff -merge -text
 
+
+media/previews/*.jpg -filter -diff -merge -text

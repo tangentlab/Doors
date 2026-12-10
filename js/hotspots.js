@@ -124,7 +124,9 @@ const SPHERE_TRANSITION_ZOOM_ENABLED = true;
 
 function startSphereTransition(transition) {
   if (!transition) return;
-  if (SPHERE_TRANSITION_STYLE === "leaf") {
+  const style = document.querySelector("#transition-style").value;
+  transition.dataset.style = style;
+  if (style === "leaf") {
     transition.style.setProperty("--leaf-angle", `${Math.random() * 360}deg`);
   }
   transition.classList.add("is-active");
@@ -317,7 +319,7 @@ const HOTSPOT_LAYOUTS = {
           "Look around to explore this video overlay. Close it to return to your current season.",
         // Replace with the dedicated 360° overlay footage when available.
         video: {
-          src: "../media/spring/Beltane Stitches/2_Funnel Beltane.mp4",
+          assetId: "spring-funnel",
           orientation: 0,
         },
       },
@@ -504,9 +506,7 @@ class HotspotManager {
     // Setup event listener for video changes
     this.setupVideoChangeListener();
     this.setupSeasonSelector();
-    document
-      .querySelector("#sphere-transition")
-      ?.setAttribute("data-style", SPHERE_TRANSITION_STYLE);
+    document.querySelector("#transition-style").value = SPHERE_TRANSITION_STYLE;
     this.setupInfoPanel();
     this.setupMuteButton();
     if (DIRECTION_DEBUG_ENABLED && this.directionDebug) {
@@ -639,40 +639,36 @@ class HotspotManager {
   openVideoOverlay(video) {
     if (!this.overlayVideo || !this.overlaySphere) return;
     this.infoBackdrop.classList.add("is-video-overlay");
-    this.overlayStatus.hidden = false;
     this.overlayStatus.textContent = "Loading video…";
-    let revealed = false;
+    const asset = document.getElementById(video.assetId);
+    this.overlaySphere.setAttribute("src", `#${asset.id}-still`);
+    this.overlayStatus.hidden = window.landscapePlayback.imageOnly;
     this.overlayVideo.onplaying = () => {
       this.overlayStatus.hidden = true;
-      if (revealed) return;
-      revealed = true;
-      // Wait for playback before revealing the texture, avoiding a black flash.
-      const reducedMotion = window.matchMedia(
-        "(prefers-reduced-motion: reduce)",
-      ).matches;
-      this.overlaySphere.setAttribute("visible", true);
-      this.overlaySphere.setAttribute("animation__overlayfade", {
-        property: "material.opacity",
-        from: 0,
-        to: 1,
-        dur: reducedMotion ? 0 : OVERLAY_FADE_DURATION_MS,
-        easing: "easeInOutSine",
-      });
+      this.overlaySphere.setAttribute("src", "#overlay-video");
     };
     this.overlayVideo.onerror = () => {
       this.overlayStatus.hidden = false;
       this.overlayStatus.textContent =
         "This video could not be loaded. Close to return to the landscape.";
     };
-    this.overlayVideo.src = video.src;
     this.overlaySphere.setAttribute(
       "rotation",
       `0 ${video.orientation ?? 0} 0`,
     );
     this.overlaySphere.removeAttribute("animation__overlayfade");
     this.overlaySphere.setAttribute("material", "transparent", true);
-    this.overlaySphere.setAttribute("material", "opacity", 0);
-    this.overlaySphere.setAttribute("visible", false);
+    this.overlaySphere.setAttribute("material", "opacity", 1);
+    this.overlaySphere.setAttribute("visible", true);
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      this.overlaySphere.setAttribute("animation__overlayfade", {
+        property: "material.opacity",
+        from: 0,
+        to: 1,
+        dur: OVERLAY_FADE_DURATION_MS,
+        easing: "easeInOutSine",
+      });
+    }
     this.hotspotsContainer.setAttribute("visible", false);
     this.hotspotsContainer.querySelectorAll(".clickable").forEach((el) => {
       el.classList.remove("clickable");
@@ -684,6 +680,8 @@ class HotspotManager {
         ? this.currentHotspotAudio
         : null;
     this.overlayPausedAudio?.pauseTracks();
+    if (window.landscapePlayback.imageOnly) return;
+    this.overlayVideo.src = asset.dataset.src;
     this.overlayVideo.play().catch(() => {
       this.overlayStatus.hidden = false;
       this.overlayStatus.textContent =
@@ -756,7 +754,7 @@ class HotspotManager {
     // Get initial video ID from src attribute
     const initialSrc = videoSphere.getAttribute("src");
     if (initialSrc) {
-      this.currentVideoId = initialSrc.replace("#", "");
+      this.currentVideoId = initialSrc.replace("#", "").replace(/-still$/, "");
       this.loadHotspotsForVideo(this.currentVideoId);
       this.applyVideoOrientation(this.currentVideoId);
       this.updateSpaceTitle(this.currentVideoId);
@@ -770,7 +768,7 @@ class HotspotManager {
     const observer = new MutationObserver(() => {
       const currentSrc = videoSphere.getAttribute("src");
       if (currentSrc) {
-        const assetId = currentSrc.replace("#", "");
+        const assetId = currentSrc.replace("#", "").replace(/-still$/, "");
         const videoId = Object.keys(SEASON_ASSETS[this.currentSeason]).find(
           (spaceId) => SEASON_ASSETS[this.currentSeason][spaceId] === assetId,
         );
@@ -809,15 +807,6 @@ class HotspotManager {
 
     if (this.isInfoPanelOpen()) this.closeInfoPanel({ restoreFocus: false });
     this.isTransitioning = true;
-    if (
-      !(await window.landscapePlayback.prepare(asset, () =>
-        this.changeSeason(season),
-      ))
-    ) {
-      this.isTransitioning = false;
-      if (this.seasonSelect) this.seasonSelect.value = this.currentSeason;
-      return;
-    }
     this.hotspotsContainer.setAttribute("visible", false);
     transition?.style.setProperty(
       "--sphere-transition-duration",
@@ -831,10 +820,7 @@ class HotspotManager {
 
     await new Promise((resolve) => window.setTimeout(resolve, duration / 2));
     this.currentSeason = season;
-    this.videoSphere.setAttribute("src", `#${assetId}`);
-    if (asset instanceof HTMLVideoElement) {
-      asset.play().catch((error) => console.log("Autoplay prevented:", error));
-    }
+    window.landscapePlayback.display(this.videoSphere, asset);
     document.querySelectorAll("a-assets video").forEach((video) => {
       if (video !== asset) video.pause();
     });
@@ -1240,14 +1226,6 @@ class HotspotManager {
 
     if (this.isInfoPanelOpen()) this.closeInfoPanel({ restoreFocus: false });
     this.isTransitioning = true;
-    if (
-      !(await window.landscapePlayback.prepare(newVideo, () =>
-        this.changeVideo(videoId),
-      ))
-    ) {
-      this.isTransitioning = false;
-      return;
-    }
     this.hotspotsContainer.setAttribute("visible", false);
     transition?.style.setProperty(
       "--sphere-transition-duration",
@@ -1273,7 +1251,7 @@ class HotspotManager {
     await new Promise((resolve) =>
       window.setTimeout(resolve, transitionDuration / 2),
     );
-    videoSphere.setAttribute("src", `#${assetId}`);
+    window.landscapePlayback.display(videoSphere, newVideo);
     document.querySelectorAll("a-assets video").forEach((video) => {
       if (video !== newVideo) video.pause();
     });
@@ -1281,13 +1259,6 @@ class HotspotManager {
     this.lastJourney = isReturnJourney
       ? null
       : { from: fromVideoId, to: videoId, heading: departureHeading };
-    if (newVideo instanceof HTMLVideoElement) {
-      try {
-        await newVideo.play();
-      } catch (error) {
-        console.log("Autoplay prevented:", error);
-      }
-    }
 
     await new Promise((resolve) =>
       window.setTimeout(resolve, transitionDuration / 2),
@@ -1353,6 +1324,5 @@ document.addEventListener("DOMContentLoaded", () => {
   window.hotspotManager = new HotspotManager("a-scene");
 
   const entrance = document.getElementById("entrance");
-  const start = () => window.landscapePlayback.prepare(entrance, start);
-  if (entrance) start();
+  window.landscapePlayback.display(document.querySelector("#video-sphere"), entrance);
 });

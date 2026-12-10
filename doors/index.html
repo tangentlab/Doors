@@ -15,14 +15,14 @@
 
     <link
       rel="stylesheet"
-      href="../css/doors.css?v=20261208-leaf-rotation"
+      href="../css/doors.css?v=20261209-view-mode"
     />
 
     <script src="../js/play-on-click.js?v=20261101-playback"></script>
     <script src="../js/hide-on-play.js"></script>
-    <script src="../js/video-loading.js?v=20261207-transition-choice"></script>
+    <script src="../js/video-loading.js?v=20261209-view-mode"></script>
     <script src="../js/space-audio.js?v=20261123-spatial"></script>
-    <script src="../js/hotspots.js?v=20261208-leaf-rotation"></script>
+    <script src="../js/hotspots.js?v=20261209-transition-selector"></script>
 
     <script id="link" type="text/html">
       <a-entity
@@ -47,6 +47,16 @@
           <option value="winter">Winter</option>
           <option value="spring">Spring</option>
           <option value="summer">Summer</option>
+        </select>
+        <label for="view-mode">View</label>
+        <select id="view-mode">
+          <option value="image">Image</option>
+          <option value="video">Video</option>
+        </select>
+        <label for="transition-style">Transition</label>
+        <select id="transition-style">
+          <option value="leaf">Leaf</option>
+          <option value="normal">Fade</option>
         </select>
       </div>
       <output
@@ -125,22 +135,23 @@
           id="click-sound"
           src="https://cdn.aframe.io/360-image-gallery-boilerplate/audio/click.ogg"
         ></audio>
+        <img id="entrance-still" src="../media/previews/entrance.jpg" alt="">
         <video
           id="entrance"
-          preload="auto"
-          src="../media/winter/01_Entrance_11-25.mp4"
+          preload="none"
+          data-src="../media/winter/01_Entrance_11-25.mp4"
           width="160"
           height="90"
-          autoplay
           muted
           loop
           playsinline
           crossorigin="anonymous"
         ></video>
+        <img id="funnel-still" src="../media/previews/funnel.jpg" alt="">
         <video
           id="funnel"
           preload="none"
-          src="../media/winter/02_Funnel_11-25.mp4"
+          data-src="../media/winter/02_Funnel_11-25.mp4"
           width="160"
           height="90"
           muted
@@ -148,10 +159,11 @@
           playsinline
           crossorigin="anonymous"
         ></video>
+        <img id="heart-still" src="../media/previews/heart.jpg" alt="">
         <video
           id="heart"
           preload="none"
-          src="../media/winter/03_Heart_11-25.mp4"
+          data-src="../media/winter/03_Heart_11-25.mp4"
           width="160"
           height="90"
           muted
@@ -159,10 +171,11 @@
           playsinline
           crossorigin="anonymous"
         ></video>
+        <img id="lookout-still" src="../media/previews/lookout.jpg" alt="">
         <video
           id="lookout"
           preload="none"
-          src="../media/winter/04_Lookout_11-25.mp4"
+          data-src="../media/winter/04_Lookout_11-25.mp4"
           width="160"
           height="90"
           muted
@@ -170,10 +183,11 @@
           playsinline
           crossorigin="anonymous"
         ></video>
+        <img id="bottoms-still" src="../media/previews/bottoms.jpg" alt="">
         <video
           id="bottoms"
           preload="none"
-          src="../media/winter/05_Bottoms_11-25.mp4"
+          data-src="../media/winter/05_Bottoms_11-25.mp4"
           width="160"
           height="90"
           muted
@@ -181,91 +195,101 @@
           playsinline
           crossorigin="anonymous"
         ></video>
+        <img id="spring-entrance-still" src="../media/previews/spring-entrance.jpg" alt="">
         <video
           id="spring-entrance"
           preload="none"
-          src="../media/spring/Beltane Stitches/1_Entrance Beltane.mp4"
+          data-src="../media/spring/Beltane Stitches/1_Entrance Beltane.mp4"
           muted
           loop
           playsinline
           crossorigin="anonymous"
         ></video>
+        <img id="spring-funnel-still" src="../media/previews/spring-funnel.jpg" alt="">
         <video
           id="spring-funnel"
           preload="none"
-          src="../media/spring/Beltane Stitches/2_Funnel Beltane.mp4"
+          data-src="../media/spring/Beltane Stitches/2_Funnel Beltane.mp4"
           muted
           loop
           playsinline
           crossorigin="anonymous"
         ></video>
+        <img id="spring-heart-still" src="../media/previews/spring-heart.jpg" alt="">
         <video
           id="spring-heart"
           preload="none"
-          src="../media/spring/Beltane Stitches/4_Heart Beltane.mp4"
+          data-src="../media/spring/Beltane Stitches/4_Heart Beltane.mp4"
           muted
           loop
           playsinline
           crossorigin="anonymous"
         ></video>
+        <img id="spring-lookout-still" src="../media/previews/spring-lookout.jpg" alt="">
         <video
           id="spring-lookout"
           preload="none"
-          src="../media/spring/Beltane Stitches/3_Lookout Beltane.mp4"
+          data-src="../media/spring/Beltane Stitches/3_Lookout Beltane.mp4"
           muted
           loop
           playsinline
           crossorigin="anonymous"
         ></video>
+        <img id="spring-bottoms-still" src="../media/previews/spring-bottoms.jpg" alt="">
         <video
           id="spring-bottoms"
           preload="none"
-          src="../media/spring/Beltane Stitches/5_Bottoms Beltane.mp4"
+          data-src="../media/spring/Beltane Stitches/5_Bottoms Beltane.mp4"
           muted
           loop
           playsinline
           crossorigin="anonymous"
         ></video>
+        <img id="summer-entrance-still" src="../media/previews/summer-entrance.jpg" alt="">
         <video
           id="summer-entrance"
           preload="none"
-          src="../media/summer/1-Entry_Spring-4k.mp4"
+          data-src="../media/summer/1-Entry_Spring-4k.mp4"
           muted
           loop
           playsinline
           crossorigin="anonymous"
         ></video>
+        <img id="summer-funnel-still" src="../media/previews/summer-funnel.jpg" alt="">
         <video
           id="summer-funnel"
           preload="none"
-          src="../media/summer/2-Funnel_Spring-4k.mp4"
+          data-src="../media/summer/2-Funnel_Spring-4k.mp4"
           muted
           loop
           playsinline
           crossorigin="anonymous"
         ></video>
+        <img id="summer-heart-still" src="../media/previews/summer-heart.jpg" alt="">
         <video
           id="summer-heart"
           preload="none"
-          src="../media/summer/4-Heart_Spring-4k.mp4"
+          data-src="../media/summer/4-Heart_Spring-4k.mp4"
           muted
           loop
           playsinline
           crossorigin="anonymous"
         ></video>
+        <img id="summer-lookout-still" src="../media/previews/summer-lookout.jpg" alt="">
         <video
           id="summer-lookout"
           preload="none"
-          src="../media/summer/3-Lookout_Spring-4k.mp4"
+          data-src="../media/summer/3-Lookout_Spring-4k.mp4"
           muted
           loop
           playsinline
           crossorigin="anonymous"
         ></video>
+        <img id="summer-bottoms-still" src="../media/previews/summer-bottoms.jpg" alt="">
         <video
           id="summer-bottoms"
           preload="none"
-          src="../media/summer/5-Bottoms_Spring-4k.mp4"
+          data-src="../media/summer/5-Bottoms_Spring-4k.mp4"
           muted
           loop
           playsinline
@@ -274,9 +298,8 @@
       </a-assets>
 
       <a-videosphere
-        src="#entrance"
+        src="#entrance-still"
         id="video-sphere"
-        play-on-click
         radius="500"
         position="0 0 0"
         rotation="0 -90 0"
@@ -286,7 +309,6 @@
       <!-- Smaller than the landscape sphere, so it covers it only when revealed. -->
       <a-videosphere
         id="overlay-video-sphere"
-        src="#overlay-video"
         radius="450"
         position="0 0 0"
         visible="false"
