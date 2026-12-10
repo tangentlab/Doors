@@ -8,6 +8,11 @@
       content="Doors is an interactive, place-based 360° audiovisual experience."
     />
     <title>Doors — A 360° Audiovisual Experience</title>
+    <script src="js/seasons.js"></script>
+    <script>
+      const season = calendarSeason(new Date());
+      document.documentElement.dataset.season = season;
+    </script>
     <style>
       :root {
         color-scheme: dark;
@@ -47,16 +52,20 @@
 
       body::before {
         position: fixed;
-        inset: 0;
-        background-image: repeating-linear-gradient(
-          115deg,
-          transparent 0,
-          transparent 5rem,
-          rgba(255, 255, 255, 0.012) 5rem,
-          rgba(255, 255, 255, 0.012) calc(5rem + 1px)
-        );
+        inset: -16px;
+        background: var(--entrance, url("media/previews/entrance.jpg")) center / cover no-repeat;
+        filter: blur(8px) brightness(0.36);
         content: "";
         pointer-events: none;
+      }
+
+      html[data-season="spring"] {
+        --entrance: url("media/previews/spring-entrance.jpg");
+      }
+
+      html[data-season="summer"],
+      html[data-season="fall"] {
+        --entrance: url("media/previews/summer-entrance.jpg");
       }
 
       main {
@@ -96,53 +105,6 @@
         color: var(--muted);
         font-size: clamp(1rem, 2.2vw, 1.16rem);
         line-height: 1.75;
-      }
-
-      .image-placeholder {
-        position: relative;
-        display: grid;
-        width: min(100%, 38rem);
-        min-height: clamp(10rem, 27vw, 15rem);
-        margin: 2.25rem auto;
-        overflow: hidden;
-        place-items: center;
-        border: 1px solid rgba(214, 222, 174, 0.35);
-        border-radius: 50% 50% 1rem 1rem / 12% 12% 1rem 1rem;
-        background:
-          linear-gradient(rgba(8, 12, 9, 0.2), rgba(8, 12, 9, 0.72)),
-          linear-gradient(135deg, #354439, #1a241d 58%, #101712);
-      }
-
-      .image-placeholder::before,
-      .image-placeholder::after {
-        position: absolute;
-        bottom: -12%;
-        width: 75%;
-        height: 65%;
-        border-radius: 50% 50% 0 0;
-        background: rgba(8, 14, 10, 0.45);
-        content: "";
-        transform: rotate(8deg);
-      }
-
-      .image-placeholder::before {
-        left: -20%;
-      }
-
-      .image-placeholder::after {
-        right: -24%;
-        transform: rotate(-10deg);
-      }
-
-      .image-placeholder span {
-        z-index: 1;
-        padding: 0.55rem 0.8rem;
-        border: 1px solid rgba(243, 241, 233, 0.25);
-        background: rgba(12, 17, 13, 0.55);
-        color: rgba(243, 241, 233, 0.75);
-        font-size: 0.68rem;
-        letter-spacing: 0.18em;
-        text-transform: uppercase;
       }
 
       .enter-button {
@@ -229,15 +191,6 @@
           <br />
           with support from the Canada Council for the Arts
         </p>
-
-        <!-- maybe use picture here? -->
-        <!-- <div
-          class="image-placeholder"
-          role="img"
-          aria-label="Placeholder for a project landscape image"
-        >
-          <span>Project image</span>
-        </div> -->
 
         <a class="enter-button" href="doors/index.html">Enter</a>
         <p class="sound-note">Best experienced with headphones</p>

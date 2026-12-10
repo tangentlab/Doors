@@ -15,14 +15,15 @@
 
     <link
       rel="stylesheet"
-      href="../css/doors.css?v=20261209-view-mode"
+      href="../css/doors.css?v=season-date"
     />
 
     <script src="../js/play-on-click.js?v=20261101-playback"></script>
     <script src="../js/hide-on-play.js"></script>
     <script src="../js/video-loading.js?v=20261209-view-mode"></script>
     <script src="../js/space-audio.js?v=20261123-spatial"></script>
-    <script src="../js/hotspots.js?v=20261209-transition-selector"></script>
+    <script src="../js/seasons.js"></script>
+    <script src="../js/hotspots.js?v=shared-calendar"></script>
 
     <script id="link" type="text/html">
       <a-entity
@@ -40,7 +41,13 @@
 
   <body>
     <div id="ui-overlay">
-      <div id="space-title" role="status" aria-live="polite">Entrance</div>
+      <section id="scene-stats" aria-label="Current scene stats">
+        <div id="space-title" role="status">Entrance</div>
+        <dl>
+          <dt>Season</dt><dd id="scene-season" aria-live="polite"></dd>
+          <dt>Today</dt><dd><time id="scene-date"></time></dd>
+        </dl>
+      </section>
       <div id="season-control">
         <label for="season-select">Season</label>
         <select id="season-select" aria-label="Choose a season">
@@ -298,7 +305,6 @@
       </a-assets>
 
       <a-videosphere
-        src="#entrance-still"
         id="video-sphere"
         radius="500"
         position="0 0 0"
