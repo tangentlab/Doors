@@ -77,6 +77,9 @@ AFRAME.registerComponent("environment-model", {
   },
 });
 
+// Turn off manual previews for the final release.
+const ALLOW_SEASON_SWITCHING = true;
+
 const SEASON_ASSETS = {
   winter: {
     entrance: "entrance",
@@ -463,7 +466,9 @@ class HotspotManager {
     this.currentHotspots = [];
     this.hotspotsContainer = null;
     this.currentVideoId = "entrance";
-    this.currentSeason = "winter";
+    this.arrivalSeason = calendarSeason(new Date());
+    // Summer is the latest available landscape until fall footage is added.
+    this.currentSeason = SEASON_ASSETS[this.arrivalSeason] ? this.arrivalSeason : "summer";
     this.isTransitioning = false;
     // Remember the last leg so an immediate return can face back along it.
     this.lastJourney = null;
@@ -547,11 +552,24 @@ class HotspotManager {
   }
 
   setupSeasonSelector() {
+    this.updateSeasonStatus();
     if (!this.seasonSelect) return;
+    if (!ALLOW_SEASON_SWITCHING) {
+      this.seasonSelect.hidden = true;
+      this.seasonSelect.disabled = true;
+      this.seasonSelect.labels[0].hidden = true;
+      return;
+    }
     this.seasonSelect.value = this.currentSeason;
     this.seasonSelect.addEventListener("change", () => {
       this.changeSeason(this.seasonSelect.value);
     });
+  }
+
+  updateSeasonStatus() {
+    const label = this.currentSeason[0].toUpperCase() + this.currentSeason.slice(1);
+    document.querySelector("#scene-season").textContent =
+      SEASON_ASSETS[this.arrivalSeason] ? label : `Fall · ${label} preview`;
   }
 
   getAssetId(spaceId, season = this.currentSeason) {
@@ -751,18 +769,10 @@ class HotspotManager {
     const videoSphere = document.querySelector("#video-sphere");
     if (!videoSphere) return;
 
-    // Get initial video ID from src attribute
-    const initialSrc = videoSphere.getAttribute("src");
-    if (initialSrc) {
-      this.currentVideoId = initialSrc.replace("#", "").replace(/-still$/, "");
-      this.loadHotspotsForVideo(this.currentVideoId);
-      this.applyVideoOrientation(this.currentVideoId);
-      this.updateSpaceTitle(this.currentVideoId);
-      this.playSpaceAudio(this.currentVideoId);
-      console.log(
-        `HotspotManager: Loaded initial hotspots for "${this.currentVideoId}"`,
-      );
-    }
+    this.loadHotspotsForVideo(this.currentVideoId);
+    this.applyVideoOrientation(this.currentVideoId);
+    this.updateSpaceTitle(this.currentVideoId);
+    this.playSpaceAudio(this.currentVideoId);
 
     // Listen for panorama source changes across seasons.
     const observer = new MutationObserver(() => {
@@ -793,6 +803,7 @@ class HotspotManager {
   async changeSeason(season) {
     if (
       this.isTransitioning ||
+      !ALLOW_SEASON_SWITCHING ||
       season === this.currentSeason ||
       !SEASON_ASSETS[season]
     ) {
@@ -820,6 +831,7 @@ class HotspotManager {
 
     await new Promise((resolve) => window.setTimeout(resolve, duration / 2));
     this.currentSeason = season;
+    this.updateSeasonStatus();
     window.landscapePlayback.display(this.videoSphere, asset);
     document.querySelectorAll("a-assets video").forEach((video) => {
       if (video !== asset) video.pause();
@@ -1323,6 +1335,30 @@ class HotspotManager {
 document.addEventListener("DOMContentLoaded", () => {
   window.hotspotManager = new HotspotManager("a-scene");
 
-  const entrance = document.getElementById("entrance");
+  const entrance = document.getElementById(window.hotspotManager.getAssetId("entrance"));
   window.landscapePlayback.display(document.querySelector("#video-sphere"), entrance);
+});
+
+document.addEventListener("DOMContentLoaded", () => {
+  const dateElement = document.querySelector("#scene-date");
+  if (!dateElement) return;
+  const formatter = new Intl.DateTimeFormat(undefined, {
+    year: "numeric", month: "short", day: "numeric",
+  });
+  let timer;
+  function refreshDate() {
+    const now = new Date();
+    const month = String(now.getMonth() + 1).padStart(2, "0");
+    const day = String(now.getDate()).padStart(2, "0");
+    dateElement.dateTime = `${now.getFullYear()}-${month}-${day}`;
+    dateElement.textContent = formatter.format(now);
+    const midnight = new Date(now);
+    midnight.setHours(24, 0, 0, 0);
+    clearTimeout(timer);
+    timer = setTimeout(refreshDate, midnight - now);
+  }
+  refreshDate();
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) refreshDate();
+  });
 });
