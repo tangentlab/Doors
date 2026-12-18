@@ -27,10 +27,12 @@ const SPACE_TEXT_MODELS = {
 };
 
 // Edit these settings to change the 3D titles' appearance.
-const SPACE_TEXT_COLOR = "#32a852";
+const SPACE_TEXT_COLOR = "#ffe58a";
 const SPACE_TEXT_HEIGHT = 34;
 const SPACE_TEXT_MATERIAL = {
   color: SPACE_TEXT_COLOR,
+  emissive: "#ffcf58",
+  emissiveIntensity: 0.45,
   roughness: 0.65,
   metalness: 0,
 };
@@ -38,11 +40,14 @@ const SPACE_TEXT_MATERIAL = {
 // Fit the authored letters to a consistent world-space height.
 AFRAME.registerComponent("environment-model", {
   init() {
+    this.textMaterial = new THREE.MeshStandardMaterial(SPACE_TEXT_MATERIAL);
+    this.shadowMaterial = new THREE.MeshBasicMaterial({
+      color: "#151c17",
+      depthWrite: false,
+    });
     this.onLoaded = () => {
       const model = this.el.getObject3D("mesh");
       if (!model) return;
-      this.textMaterial?.dispose();
-      this.textMaterial = new THREE.MeshStandardMaterial(SPACE_TEXT_MATERIAL);
       // Measure in model coordinates, independent of the panorama's rotation.
       model.updateWorldMatrix(true, true);
       const inverse = model.matrixWorld.clone().invert();
@@ -50,6 +55,7 @@ AFRAME.registerComponent("environment-model", {
       model.traverse((object) => {
         if (!object.isMesh) return;
         object.material = this.textMaterial;
+        object.renderOrder = 2;
         object.geometry.computeBoundingBox();
         const transform = new THREE.Matrix4().multiplyMatrices(
           inverse,
@@ -65,6 +71,18 @@ AFRAME.registerComponent("environment-model", {
       const scale = SPACE_TEXT_HEIGHT / size.y;
       model.scale.setScalar(scale);
       model.position.copy(center).multiplyScalar(-scale);
+      // A dark offset silhouette keeps the letters distinct against sky and snow.
+      // Share geometry and draw the shadow first without blocking clicks or depth.
+      const shadow = model.clone();
+      shadow.position.x += 1;
+      shadow.position.y -= 1.6;
+      shadow.traverse((object) => {
+        if (!object.isMesh) return;
+        object.material = this.shadowMaterial;
+        object.renderOrder = 1;
+        object.raycast = () => {};
+      });
+      this.el.setObject3D("text-shadow", shadow);
       this.el.parentElement
         .querySelector("a-text")
         ?.setAttribute("visible", false);
@@ -73,7 +91,9 @@ AFRAME.registerComponent("environment-model", {
   },
   remove() {
     this.el.removeEventListener("model-loaded", this.onLoaded);
-    this.textMaterial?.dispose();
+    this.el.removeObject3D("text-shadow");
+    this.shadowMaterial.dispose();
+    this.textMaterial.dispose();
   },
 });
 
@@ -271,8 +291,7 @@ const HOTSPOT_LAYOUTS = {
         id: "entrance-door",
         azimuth: 90,
         elevation: 1,
-        label: "To Funnel",
-        onClick: () => window.hotspotManager.changeVideo("funnel"),
+        destination: "funnel",
       },
     ],
     // infoHotspots: [
@@ -294,29 +313,25 @@ const HOTSPOT_LAYOUTS = {
         id: "funnel-top",
         azimuth: 270,
         elevation: 1,
-        label: "To Entrance",
-        onClick: () => window.hotspotManager.changeVideo("entrance"),
+        destination: "entrance",
       },
       {
         id: "funnel-bottom",
         azimuth: 90,
         elevation: 1,
-        label: "To Bottoms",
-        onClick: () => window.hotspotManager.changeVideo("bottoms"),
+        destination: "bottoms",
       },
       {
         id: "funnel-heart",
         azimuth: 105,
         elevation: 1,
-        label: "To Heart",
-        onClick: () => window.hotspotManager.changeVideo("heart"),
+        destination: "heart",
       },
       {
         id: "funnel-lookout",
         azimuth: 40,
         elevation: 1,
-        label: "To Lookout",
-        onClick: () => window.hotspotManager.changeVideo("lookout"),
+        destination: "lookout",
       },
     ],
     infoHotspots: [
@@ -351,22 +366,19 @@ const HOTSPOT_LAYOUTS = {
         id: "heart-center",
         azimuth: 90,
         elevation: 1,
-        label: "To Bottoms",
-        onClick: () => window.hotspotManager.changeVideo("bottoms"),
+        destination: "bottoms",
       },
       {
         id: "heart-left",
         azimuth: 0,
         elevation: 1,
-        label: "To Lookout",
-        onClick: () => window.hotspotManager.changeVideo("lookout"),
+        destination: "lookout",
       },
       {
         id: "heart-right",
         azimuth: 270,
         elevation: 1,
-        label: "To Funnel",
-        onClick: () => window.hotspotManager.changeVideo("funnel"),
+        destination: "funnel",
       },
     ],
     infoHotspots: [
@@ -388,22 +400,19 @@ const HOTSPOT_LAYOUTS = {
         id: "lookout-vista",
         azimuth: -45,
         elevation: 1,
-        label: "To Funnel",
-        onClick: () => window.hotspotManager.changeVideo("funnel"),
+        destination: "funnel",
       },
       {
         id: "lookout-ground",
         azimuth: 200,
         elevation: 1,
-        label: "To Bottoms",
-        onClick: () => window.hotspotManager.changeVideo("bottoms"),
+        destination: "bottoms",
       },
       {
         id: "lookout-sky",
         azimuth: 280,
         elevation: 1,
-        label: "To Heart",
-        onClick: () => window.hotspotManager.changeVideo("heart"),
+        destination: "heart",
       },
     ],
     infoHotspots: [
@@ -425,15 +434,13 @@ const HOTSPOT_LAYOUTS = {
         id: "bottoms-water",
         azimuth: 270,
         elevation: 1,
-        label: "To Heart",
-        onClick: () => window.hotspotManager.changeVideo("heart"),
+        destination: "heart",
       },
       {
         id: "bottoms-rocks",
         azimuth: -60,
         elevation: 1,
-        label: "To Lookout",
-        onClick: () => window.hotspotManager.changeVideo("lookout"),
+        destination: "lookout",
       },
     ],
     infoHotspots: [
@@ -712,7 +719,6 @@ class HotspotManager {
       el.classList.remove("clickable");
       el.classList.add("overlay-disabled");
     });
-    this.environmentTitle?.setAttribute("visible", false);
     this.overlayPausedAudio =
       this.currentHotspotAudio && !this.currentHotspotAudio.paused
         ? this.currentHotspotAudio
@@ -746,7 +752,6 @@ class HotspotManager {
         el.classList.remove("overlay-disabled");
         el.classList.add("clickable");
       });
-    this.environmentTitle?.setAttribute("visible", true);
     this.overlayPausedAudio?.resumeTracks().catch(() => {});
     this.overlayPausedAudio = null;
   }
@@ -928,7 +933,11 @@ class HotspotManager {
           /* ignore autoplay/security errors */
         }
       }
-      hotspotData.onClick();
+      if (hotspotData.destination) {
+        this.changeVideo(hotspotData.destination);
+      } else {
+        hotspotData.onClick();
+      }
     };
 
     const hotspotColor =
@@ -1031,8 +1040,14 @@ class HotspotManager {
       hotspot.appendChild(infoGlyph);
     }
 
-    // Optional: Add label (positioned above the hotspot and facing the camera)
-    if (hotspotData.label) {
+    if (hotspotData.destination) {
+      const title = this.createDestinationTitle(hotspotData.destination, activateHotspot);
+      title.setAttribute("position", "0 20.04 0");
+      title.setAttribute("face-camera", "yawFollow: 0.3; maxYaw: 10");
+      // Keep adjacent destinations distinct at the hotspot radius.
+      title.setAttribute("scale", "0.6 0.6 0.6");
+      hotspot.appendChild(title);
+    } else if (hotspotData.label) {
       const isInfoHotspot = hotspotData.type === "info";
       const labelY = isInfoHotspot ? 11 : 10;
       const labelBaseline = isInfoHotspot ? "center" : "bottom";
@@ -1164,23 +1179,11 @@ class HotspotManager {
   updateSpaceTitle(spaceId) {
     const title = document.querySelector("#space-title");
     if (title) title.textContent = SPACE_TITLES[spaceId] || spaceId;
-    this.updateEnvironmentModel(spaceId);
     this.updateInfoPanel(spaceId);
   }
 
-  updateEnvironmentModel(spaceId) {
-    if (this.environmentModelSpace === spaceId) return;
-    this.environmentModelSpace = spaceId;
-    this.environmentTitle?.remove();
-
+  createDestinationTitle(spaceId, onActivate) {
     const title = document.createElement("a-entity");
-    title.id = "3dtext";
-    const position = sphericalToCartesian(250, 0, 15);
-    title.setAttribute("position", position);
-    title.setAttribute(
-      "face-camera",
-      "positiveZ: false; yawFollow: 0.25; maxYaw: 12",
-    );
     const fallback = document.createElement("a-text");
     fallback.setAttribute("value", SPACE_TITLES[spaceId] || spaceId);
     fallback.setAttribute("align", "center");
@@ -1194,16 +1197,23 @@ class HotspotManager {
     if (file) {
       const model = document.createElement("a-entity");
       model.setAttribute("environment-model", "");
-      model.setAttribute("raycast-pass-through", "");
+      // Keep a little depth visible when the parent faces the viewer directly.
+      model.setAttribute("rotation", "5 0 0");
+      model.setAttribute("class", "clickable");
+      model.addEventListener("click", onActivate);
+      model.addEventListener("mouseenter", () => {
+        document.body.style.cursor = "pointer";
+      });
+      model.addEventListener("mouseleave", () => {
+        document.body.style.cursor = "";
+      });
       model.setAttribute(
         "gltf-model",
         `url(../media/models/GLTF_Oct22/${file})`,
       );
       title.appendChild(model);
     }
-    // Anchor to the panorama so the title stays in the environment while panning.
-    (this.videoSphere || this.scene).appendChild(title);
-    this.environmentTitle = title;
+    return title;
   }
 
   updateInfoPanel(spaceId) {
