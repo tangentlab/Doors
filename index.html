@@ -53,7 +53,8 @@
       body::before {
         position: fixed;
         inset: -16px;
-        background: var(--entrance, url("media/previews/entrance.jpg")) center / cover no-repeat;
+        background: var(--entrance, url("media/previews/entrance.jpg")) center /
+          cover no-repeat;
         filter: blur(8px) brightness(0.36);
         content: "";
         pointer-events: none;
@@ -63,8 +64,11 @@
         --entrance: url("media/previews/spring-entrance.jpg");
       }
 
-      html[data-season="summer"],
       html[data-season="fall"] {
+        --entrance: url("media/previews/fall-home.jpg");
+      }
+
+      html[data-season="summer"] {
         --entrance: url("media/previews/summer-entrance.jpg");
       }
 
@@ -179,15 +183,21 @@
   <body>
     <main>
       <section class="welcome" aria-labelledby="welcome-title">
-        <p class="eyebrow">A conversation with trees</p>
-        <h1 id="welcome-title">The Doors</h1>
+        <!-- <p class="eyebrow">A conversation with trees</p> -->
+        <h1 id="welcome-title">Forest Doors</h1>
         <p class="introduction">
           Move through a collection of recorded environments where landscape,
           sound, and attention meet. Explore each 360° space, follow paths
           between places, and listen as the experience changes around you.
         </p>
         <p class="introduction">
-          Project by Eric Powell
+          Project by
+          <a
+            href="https://ericpowellart.wordpress.com/the-forest-doors/"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Eric Powell</a
+          >
           <br />
           with support from the Canada Council for the Arts
         </p>
