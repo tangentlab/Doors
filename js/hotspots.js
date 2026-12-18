@@ -102,6 +102,13 @@ const SEASON_ASSETS = {
     lookout: "summer-lookout",
     bottoms: "summer-bottoms",
   },
+  fall: {
+    entrance: "fall-entrance",
+    funnel: "fall-funnel",
+    heart: "fall-heart",
+    lookout: "fall-lookout",
+    bottoms: "fall-bottoms",
+  },
 };
 
 const SPACE_INFO = {
@@ -466,9 +473,7 @@ class HotspotManager {
     this.currentHotspots = [];
     this.hotspotsContainer = null;
     this.currentVideoId = "entrance";
-    this.arrivalSeason = calendarSeason(new Date());
-    // Summer is the latest available landscape until fall footage is added.
-    this.currentSeason = SEASON_ASSETS[this.arrivalSeason] ? this.arrivalSeason : "summer";
+    this.currentSeason = calendarSeason(new Date());
     this.isTransitioning = false;
     // Remember the last leg so an immediate return can face back along it.
     this.lastJourney = null;
@@ -584,8 +589,7 @@ class HotspotManager {
 
   updateSeasonStatus() {
     const label = this.currentSeason[0].toUpperCase() + this.currentSeason.slice(1);
-    document.querySelector("#scene-season").textContent =
-      SEASON_ASSETS[this.arrivalSeason] ? label : `Fall · ${label} preview`;
+    document.querySelector("#scene-season").textContent = label;
   }
 
   getAssetId(spaceId, season = this.currentSeason) {
