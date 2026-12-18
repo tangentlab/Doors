@@ -510,7 +510,7 @@ class HotspotManager {
 
     // Setup event listener for video changes
     this.setupVideoChangeListener();
-    this.setupSeasonSelector();
+    this.setupSceneControls();
     document.querySelector("#transition-style").value = SPHERE_TRANSITION_STYLE;
     this.setupInfoPanel();
     this.setupMuteButton();
@@ -551,13 +551,29 @@ class HotspotManager {
     });
   }
 
-  setupSeasonSelector() {
+  setupSceneControls() {
     this.updateSeasonStatus();
+    const panel = document.querySelector("#season-control");
+    if (!panel) return;
+    document.addEventListener("keydown", (event) => {
+      if (
+        event.shiftKey || event.key.toLowerCase() !== "s" ||
+        event.ctrlKey || event.altKey || event.metaKey ||
+        event.repeat || event.defaultPrevented || event.isComposing ||
+        event.target.isContentEditable || event.target.matches?.("input, textarea") ||
+        this.isInfoPanelOpen()
+      ) return;
+
+      event.preventDefault();
+      panel.hidden = !panel.hidden;
+      if (!panel.hidden) panel.querySelector("select:enabled").focus();
+    });
+
     if (!this.seasonSelect) return;
     if (!ALLOW_SEASON_SWITCHING) {
       this.seasonSelect.hidden = true;
-      this.seasonSelect.disabled = true;
       this.seasonSelect.labels[0].hidden = true;
+      this.seasonSelect.disabled = true;
       return;
     }
     this.seasonSelect.value = this.currentSeason;
