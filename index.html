@@ -13,176 +13,14 @@
       const season = calendarSeason(new Date());
       document.documentElement.dataset.season = season;
     </script>
-    <style>
-      :root {
-        color-scheme: dark;
-        --ink: #f3f1e9;
-        --muted: #c8c8ba;
-        --accent: #d6deae;
-        --background: #111713;
-      }
-
-      * {
-        box-sizing: border-box;
-      }
-
-      html {
-        min-height: 100%;
-        background: var(--background);
-      }
-
-      body {
-        min-height: 100vh;
-        margin: 0;
-        color: var(--ink);
-        background:
-          radial-gradient(
-            circle at 50% 15%,
-            rgba(112, 135, 97, 0.22),
-            transparent 38rem
-          ),
-          linear-gradient(
-            145deg,
-            #182019 0%,
-            var(--background) 58%,
-            #090d0b 100%
-          );
-        font-family: "Avenir Next", Avenir, "Segoe UI", sans-serif;
-      }
-
-      body::before {
-        position: fixed;
-        inset: -16px;
-        background: var(--entrance, url("media/previews/entrance.jpg")) center /
-          cover no-repeat;
-        filter: blur(8px) brightness(0.36);
-        content: "";
-        pointer-events: none;
-      }
-
-      html[data-season="spring"] {
-        --entrance: url("media/previews/spring-entrance.jpg");
-      }
-
-      html[data-season="fall"] {
-        --entrance: url("media/previews/fall-home.jpg");
-      }
-
-      html[data-season="summer"] {
-        --entrance: url("media/previews/summer-entrance.jpg");
-      }
-
-      main {
-        position: relative;
-        display: grid;
-        min-height: 100vh;
-        place-items: center;
-        padding: clamp(2rem, 6vw, 5rem) 1.25rem;
-      }
-
-      .welcome {
-        width: min(100%, 47rem);
-        text-align: center;
-      }
-
-      .eyebrow {
-        margin: 0 0 1.25rem;
-        color: var(--accent);
-        font-size: 0.72rem;
-        font-weight: 600;
-        letter-spacing: 0.32em;
-        text-transform: uppercase;
-      }
-
-      h1 {
-        margin: 0;
-        font-family: Georgia, "Times New Roman", serif;
-        font-size: clamp(4.25rem, 13vw, 8.5rem);
-        font-weight: 400;
-        letter-spacing: -0.055em;
-        line-height: 0.85;
-      }
-
-      .introduction {
-        max-width: 38rem;
-        margin: 2rem auto 0;
-        color: var(--muted);
-        font-size: clamp(1rem, 2.2vw, 1.16rem);
-        line-height: 1.75;
-      }
-
-      .enter-button {
-        display: inline-flex;
-        min-width: 10.5rem;
-        align-items: center;
-        justify-content: center;
-        padding: 1rem 1.75rem;
-        border: 1px solid var(--accent);
-        border-radius: 999px;
-        color: #10150f;
-        background: var(--accent);
-        font-size: 0.77rem;
-        font-weight: 700;
-        letter-spacing: 0.22em;
-        text-decoration: none;
-        text-transform: uppercase;
-        transition:
-          background-color 180ms ease,
-          color 180ms ease,
-          transform 180ms ease;
-      }
-
-      .enter-button::after {
-        margin-left: 0.8rem;
-        content: "→";
-        font-size: 1rem;
-        transition: transform 180ms ease;
-      }
-
-      .enter-button:hover {
-        color: var(--ink);
-        background: transparent;
-        transform: translateY(-2px);
-      }
-
-      .enter-button:hover::after {
-        transform: translateX(0.2rem);
-      }
-
-      .enter-button:focus-visible {
-        outline: 3px solid var(--ink);
-        outline-offset: 5px;
-      }
-
-      .sound-note {
-        margin: 1rem 0 0;
-        color: rgba(200, 200, 186, 0.72);
-        font-size: 0.76rem;
-        letter-spacing: 0.04em;
-      }
-
-      @media (max-width: 35rem) {
-        main {
-          align-items: start;
-          padding-top: 3.5rem;
-        }
-
-        .introduction {
-          line-height: 1.6;
-        }
-      }
-
-      @media (prefers-reduced-motion: reduce) {
-        .enter-button,
-        .enter-button::after {
-          transition: none;
-        }
-      }
-    </style>
+    <link rel="stylesheet" href="css/home.css" />
   </head>
   <body>
     <main>
       <section class="welcome" aria-labelledby="welcome-title">
+        <!--
+          FRONT PAGE TEXT AREA TO EDIT
+        -->
         <!-- <p class="eyebrow">A conversation with trees</p> -->
         <h1 id="welcome-title">Forest Doors</h1>
         <p class="introduction">
@@ -201,6 +39,7 @@
           <br />
           with support from the Canada Council for the Arts
         </p>
+        <br />
 
         <a class="enter-button" href="doors/index.html">Enter</a>
         <p class="sound-note">Best experienced with headphones</p>
