@@ -27,10 +27,12 @@ const SPACE_TEXT_MODELS = {
 };
 
 // Edit these settings to change the 3D titles' appearance.
-const SPACE_TEXT_COLOR = "#32a852";
+const SPACE_TEXT_COLOR = "#ffe58a";
 const SPACE_TEXT_HEIGHT = 34;
 const SPACE_TEXT_MATERIAL = {
   color: SPACE_TEXT_COLOR,
+  emissive: "#ffcf58",
+  emissiveIntensity: 0.45,
   roughness: 0.65,
   metalness: 0,
 };
@@ -38,11 +40,14 @@ const SPACE_TEXT_MATERIAL = {
 // Fit the authored letters to a consistent world-space height.
 AFRAME.registerComponent("environment-model", {
   init() {
+    this.textMaterial = new THREE.MeshStandardMaterial(SPACE_TEXT_MATERIAL);
+    this.shadowMaterial = new THREE.MeshBasicMaterial({
+      color: "#151c17",
+      depthWrite: false,
+    });
     this.onLoaded = () => {
       const model = this.el.getObject3D("mesh");
       if (!model) return;
-      this.textMaterial?.dispose();
-      this.textMaterial = new THREE.MeshStandardMaterial(SPACE_TEXT_MATERIAL);
       // Measure in model coordinates, independent of the panorama's rotation.
       model.updateWorldMatrix(true, true);
       const inverse = model.matrixWorld.clone().invert();
@@ -50,6 +55,7 @@ AFRAME.registerComponent("environment-model", {
       model.traverse((object) => {
         if (!object.isMesh) return;
         object.material = this.textMaterial;
+        object.renderOrder = 2;
         object.geometry.computeBoundingBox();
         const transform = new THREE.Matrix4().multiplyMatrices(
           inverse,
@@ -65,6 +71,18 @@ AFRAME.registerComponent("environment-model", {
       const scale = SPACE_TEXT_HEIGHT / size.y;
       model.scale.setScalar(scale);
       model.position.copy(center).multiplyScalar(-scale);
+      // A dark offset silhouette keeps the letters distinct against sky and snow.
+      // Share geometry and draw the shadow first without blocking clicks or depth.
+      const shadow = model.clone();
+      shadow.position.x += 1;
+      shadow.position.y -= 1.6;
+      shadow.traverse((object) => {
+        if (!object.isMesh) return;
+        object.material = this.shadowMaterial;
+        object.renderOrder = 1;
+        object.raycast = () => {};
+      });
+      this.el.setObject3D("text-shadow", shadow);
       this.el.parentElement
         .querySelector("a-text")
         ?.setAttribute("visible", false);
@@ -73,7 +91,9 @@ AFRAME.registerComponent("environment-model", {
   },
   remove() {
     this.el.removeEventListener("model-loaded", this.onLoaded);
-    this.textMaterial?.dispose();
+    this.el.removeObject3D("text-shadow");
+    this.shadowMaterial.dispose();
+    this.textMaterial.dispose();
   },
 });
 
@@ -1023,6 +1043,7 @@ class HotspotManager {
     if (hotspotData.destination) {
       const title = this.createDestinationTitle(hotspotData.destination, activateHotspot);
       title.setAttribute("position", "0 20.04 0");
+      title.setAttribute("face-camera", "yawFollow: 0.3; maxYaw: 10");
       // Keep adjacent destinations distinct at the hotspot radius.
       title.setAttribute("scale", "0.6 0.6 0.6");
       hotspot.appendChild(title);
@@ -1176,6 +1197,8 @@ class HotspotManager {
     if (file) {
       const model = document.createElement("a-entity");
       model.setAttribute("environment-model", "");
+      // Keep a little depth visible when the parent faces the viewer directly.
+      model.setAttribute("rotation", "5 0 0");
       model.setAttribute("class", "clickable");
       model.addEventListener("click", onActivate);
       model.addEventListener("mouseenter", () => {
