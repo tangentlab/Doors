@@ -182,7 +182,7 @@ The active prototype is `doors/index.html`, supported primarily by
 It currently provides:
 
 - a season selector that keeps the visitor in the same place while switching
-  between Winter, Spring (Beltane Stitches), and Summer 360° videos, with five
+  between Winter, Spring (Beltane Stitches), Summer, and Fall 360° videos, with five
   locations per season;
 - dynamically created A-Frame navigation hotspots;
 - spherical-coordinate hotspot placement;

@@ -10,8 +10,6 @@
     <script src="https://unpkg.com/aframe-layout-component@5.x.x/dist/aframe-layout-component.min.js"></script>
     <script src="https://unpkg.com/aframe-event-set-component@5.x.x/dist/aframe-event-set-component.min.js"></script>
     <script src="https://unpkg.com/aframe-proxy-event-component@2.1.0/dist/aframe-proxy-event-component.min.jss"></script>
-    <!-- <script src="https://unpkg.com/aframe-animation-component@5.x.x/dist/aframe-animation-component.min.js"></script> -->
-    <!-- <script src="https://unpkg.com/aframe-look-at-component@0.8.0/dist/aframe-look-at-component.min.js"></script> -->
 
     <link rel="stylesheet" href="../css/doors.css?v=panel-toggle" />
 
@@ -20,7 +18,7 @@
     <script src="../js/video-loading.js?v=20261209-view-mode"></script>
     <script src="../js/space-audio.js?v=20261123-spatial"></script>
     <script src="../js/seasons.js?v=solstices"></script>
-    <script src="../js/hotspots.js?v=panel-toggle"></script>
+    <script src="../js/hotspots.js?v=fall"></script>
 
     <script id="link" type="text/html">
       <a-entity
@@ -47,12 +45,19 @@
           <dd><time id="scene-date"></time></dd>
         </dl>
       </section>
-      <div id="season-control" role="group" aria-label="Scene controls" aria-keyshortcuts="S" hidden>
+      <div
+        id="season-control"
+        role="group"
+        aria-label="Scene controls"
+        aria-keyshortcuts="S"
+        hidden
+      >
         <label for="season-select">Season</label>
         <select id="season-select" aria-label="Choose a season">
           <option value="winter">Winter</option>
           <option value="spring">Spring</option>
           <option value="summer">Summer</option>
+          <option value="fall">Fall</option>
         </select>
         <label for="view-mode">View</label>
         <select id="view-mode">
@@ -336,6 +341,76 @@
           id="summer-bottoms"
           preload="none"
           data-src="../media/summer/5-Bottoms_Spring-4k.mp4"
+          muted
+          loop
+          playsinline
+          crossorigin="anonymous"
+        ></video>
+        <img
+          id="fall-entrance-still"
+          src="../media/previews/fall-entrance.jpg"
+          alt=""
+        />
+        <video
+          id="fall-entrance"
+          preload="none"
+          data-src="../media/fall/1-Entry%202880.mp4"
+          muted
+          loop
+          playsinline
+          crossorigin="anonymous"
+        ></video>
+        <img
+          id="fall-funnel-still"
+          src="../media/previews/fall-funnel.jpg"
+          alt=""
+        />
+        <video
+          id="fall-funnel"
+          preload="none"
+          data-src="../media/fall/2-Funnel%202880.mp4"
+          muted
+          loop
+          playsinline
+          crossorigin="anonymous"
+        ></video>
+        <img
+          id="fall-heart-still"
+          src="../media/previews/fall-heart.jpg"
+          alt=""
+        />
+        <video
+          id="fall-heart"
+          preload="none"
+          data-src="../media/fall/4-Heart%202880.mp4"
+          muted
+          loop
+          playsinline
+          crossorigin="anonymous"
+        ></video>
+        <img
+          id="fall-lookout-still"
+          src="../media/previews/fall-lookout.jpg"
+          alt=""
+        />
+        <video
+          id="fall-lookout"
+          preload="none"
+          data-src="../media/fall/3-Lookout%202880.mp4"
+          muted
+          loop
+          playsinline
+          crossorigin="anonymous"
+        ></video>
+        <img
+          id="fall-bottoms-still"
+          src="../media/previews/fall-bottoms.jpg"
+          alt=""
+        />
+        <video
+          id="fall-bottoms"
+          preload="none"
+          data-src="../media/fall/5-Bottoms%202880.mp4"
           muted
           loop
           playsinline
