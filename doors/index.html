@@ -13,14 +13,14 @@
     <!-- <script src="https://unpkg.com/aframe-animation-component@5.x.x/dist/aframe-animation-component.min.js"></script> -->
     <!-- <script src="https://unpkg.com/aframe-look-at-component@0.8.0/dist/aframe-look-at-component.min.js"></script> -->
 
-    <link rel="stylesheet" href="../css/doors.css?v=season-date" />
+    <link rel="stylesheet" href="../css/doors.css?v=panel-toggle" />
 
     <script src="../js/play-on-click.js?v=20261101-playback"></script>
     <script src="../js/hide-on-play.js"></script>
     <script src="../js/video-loading.js?v=20261209-view-mode"></script>
     <script src="../js/space-audio.js?v=20261123-spatial"></script>
     <script src="../js/seasons.js?v=solstices"></script>
-    <script src="../js/hotspots.js?v=shared-calendar"></script>
+    <script src="../js/hotspots.js?v=panel-toggle"></script>
 
     <script id="link" type="text/html">
       <a-entity
@@ -47,7 +47,7 @@
           <dd><time id="scene-date"></time></dd>
         </dl>
       </section>
-      <div id="season-control">
+      <div id="season-control" role="group" aria-label="Scene controls" aria-keyshortcuts="S" hidden>
         <label for="season-select">Season</label>
         <select id="season-select" aria-label="Choose a season">
           <option value="winter">Winter</option>

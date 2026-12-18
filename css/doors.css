@@ -164,6 +164,8 @@ body.sphere-zoom-active a-scene canvas {
 #scene-stats dt { color: #d6deae; }
 #scene-stats dd { margin: 0; }
 
+#season-control[hidden] { display: none; }
+
 #season-control {
   position: absolute;
   top: max(1rem, env(safe-area-inset-top));
